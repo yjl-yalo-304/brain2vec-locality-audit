@@ -37,6 +37,12 @@ WORKERS=2 bash reproduce.sh
 
 The entire workflow requires substantial disk space and compute. Use a fresh private output directory. Keep it outside version control. The scripts save per-scan outputs and private logs. The pilot must pass the geometric and numerical gate before expansion. Review the local overlays, registration and PET provenance separately. Use a fresh cache when upstream data, weights or preprocessing change.
 
+## Complementary masking
+
+The original inference script extracts a CLS vector with zero masking. We retain the complete-volume pass as a comparator. In the masked arm, each view hides 75% of the 4096 positions. A fixed random partition into four disjoint visible sets provides exactly one visible observation per position. The official ground-truth masking interface applies its fraction to the supplied mask. Hiding all of a 75% mask therefore means setting that API fraction to 1.0. The code asserts the actual hidden count and restored ordering. This arm is a study-specific extension of the frozen encoder.
+
+Run masked.py after the corresponding complete-volume cache exists, starting with the pilot. Masked outputs live under a separate mask75 directory. Keep both sets private. The paired evaluation script reports a held-out prediction difference and Holm-adjusted tests across the two settings. The projection analysis and decoder probe use the original complete-volume feature branch.
+
 ## Analysis map
 
 - encoder.py restores the token permutation at zero masking. imaging.py applies a 12-parameter affine and resizes images and labels together. parallel_run.py bounds concurrent registrations while serializing GPU use.

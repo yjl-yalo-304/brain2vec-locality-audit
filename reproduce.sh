@@ -13,6 +13,7 @@ python -u run.py review
 python -u run.py perturb --cohort pilot
 python -u gate.py
 python -u crossed.py --tokens-only
+python -u masked.py pilot
 python -u parallel_run.py equivalence index --workers "$WORKERS"
 python -u score_many.py index
 python -u run.py analyze --cohort train
@@ -24,10 +25,13 @@ python -u run.py analyze --cohort index
 python -u benchmark.py
 python -u summarize.py index
 python -u run.py global --cohort index
+python -u masked.py index
+python -u mask_comparison.py
 for group in all abeta; do
     python -u parallel_run.py "$group" --workers "$WORKERS"
     python -u score_many.py "$group"
     python -u run.py analyze --cohort "$group"
     python -u summarize.py "$group"
+    python -u masked.py "$group"
 done
 python -u run.py global --cohort abeta
