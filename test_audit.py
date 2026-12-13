@@ -9,6 +9,21 @@ from benchmark import glcm,predict
 from analysis import GLCM
 
 class AuditTests(unittest.TestCase):
+    def test_storage_change(self):
+        import nibabel as nib
+        from imaging import match_storage,transform_labels
+        ref=nib.Nifti1Image(np.zeros((3,5,7),np.float32),np.diag([-1,-1,1,1]))
+        for diag in [[1,1,1],[1,-1,1],[-1,-1,1]]:
+            a=nib.Nifti1Image(np.arange(105,dtype='int16').reshape(3,5,7),np.diag(diag+[1]))
+            oriented,change=match_storage(a,ref)
+            np.testing.assert_array_equal(transform_labels(a,a,oriented,change),oriented.get_fdata())
+            self.assertGreater(np.linalg.det(change),0)
+
+    def test_visible_once(self):
+        from masked import masks
+        v=~masks(17)
+        self.assertTrue(v.sum(0).eq(1).all() and v.sum(1).eq(1024).all())
+
     def test_gain_cancellation(self):
         self.assertAlmostEqual(cross(4,1,1,4),2)
         self.assertAlmostEqual(cross(4*3*5,3*7,2*5,4*2*7),2)

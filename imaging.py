@@ -70,6 +70,28 @@ def preview(x,seg,path):
         panels.append(np.asarray(panel))
     Image.fromarray(np.hstack(panels)).save(path)
 
+def match_storage(native,ref):
+    """Permute and flip voxel axes without interpolation, preserving world space."""
+    orient=nib.orientations.ornt_transform(nib.orientations.io_orientation(native.affine),
+                                            nib.orientations.io_orientation(ref.affine))
+    aligned=native.as_reoriented(orient)
+    change=fslaff(aligned)@np.linalg.solve(aligned.affine,native.affine)@np.linalg.inv(fslaff(native))
+    if nib.aff2axcodes(aligned.affine)!=nib.aff2axcodes(ref.affine):
+        raise ValueError('Inconsistent storage axes')
+    return aligned,change
+
+def orientation_check(s,aff):
+    """Require left-right, anterior-posterior and superior-inferior order."""
+    def pos(label):
+        ijk=np.argwhere(s==label)
+        if len(ijk)<1:
+            raise ValueError('Missing anatomical landmark')
+        return nib.affines.apply_affine(aff,ijk.mean(0))
+    mid=nib.affines.apply_affine(aff,(np.array(s.shape)-1)/2)
+    if not (pos(1015)[0]<mid[0]<pos(2015)[0] and pos(2)[0]<pos(41)[0]
+            and pos(1028)[1]>pos(1010)[1] and pos(1025)[2]>pos(17)[2]):
+        raise ValueError('Registered axes fail anatomical landmark checks')
+
 def register(c,r,cohort,d):
     brain,segfile=inputs(c,r,cohort)
     native,seg,ref=map(image,(brain,segfile,c['template']))
@@ -77,18 +99,24 @@ def register(c,r,cohort,d):
         raise ValueError('Expected native SynthSeg labels')
     with TemporaryDirectory(dir=d) as tmp:
         reg=Path(tmp)/'registered.nii.gz'
-        mat=d/'native_to_brain2vec.mat'
-        subprocess.run([c['flirt'],'-in',str(brain),'-ref',str(c['template']),'-out',str(reg),
-                        '-omat',str(mat),'-dof','12','-interp','trilinear'],
+        aligned,change=match_storage(native,ref)
+        prepared=Path(tmp)/'oriented.nii'
+        nib.save(aligned,prepared)
+        mat=Path(tmp)/'oriented_to_template.mat'
+        subprocess.run([c['flirt'],'-in',str(prepared),'-ref',str(c['template']),'-out',str(reg),
+                        '-omat',str(mat),'-dof','12','-interp','trilinear',
+                        '-searchrx','-30','30','-searchry','-30','30','-searchrz','-30','30'],
                        check=True,env=dict(os.environ,FSLOUTPUTTYPE='NIFTI_GZ'))
         registered=image(reg)
         if registered.shape!=ref.shape or not np.allclose(registered.affine,ref.affine,atol=.001):
             raise ValueError('FLIRT output grid mismatch')
-        matrix=np.loadtxt(mat)
+        matrix=np.loadtxt(mat)@change
+        np.savetxt(d/'native_to_brain2vec.mat',matrix,fmt='%.14g')
         if matrix.shape!=(4,4) or not np.isfinite(matrix).all() or np.linalg.det(matrix[:3,:3])<=0:
             raise ValueError('Invalid registration')
         mapped=transform_labels(native,seg,ref,matrix)
         x,labels,aff=resize(reg,mapped)
+        orientation_check(labels,aff)
     counts=np.bincount(np.asanyarray(seg.dataobj).astype(int).ravel(),minlength=4000)
     volumes=np.array([counts[l]+counts[h] for l,h in REGIONS.values()])*abs(np.linalg.det(seg.affine[:3,:3]))
     maskfile=brain.with_name('T1_brain_mask_native.nii.gz')

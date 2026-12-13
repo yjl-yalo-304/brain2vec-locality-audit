@@ -11,7 +11,7 @@ python -m pip install -r requirements.txt
 python -m unittest -v test_pipeline test_audit
 ```
 
-The six fast tests use artificial arrays and tables. They check the grid indexing, the leave-person-out reference, inference on artificial outcomes, the crossed response formula, texture calculations and paired bootstrap comparisons. No neuroimaging dataset or model file is required for these tests.
+The eight fast tests use artificial arrays and tables. They check the storage-axis invariance, complementary mask coverage, grid indexing, the leave-person-out reference, inference on artificial outcomes, the crossed response formula, texture calculations and paired bootstrap comparisons. No neuroimaging dataset or model file is required for these tests.
 
 ## Reproduction with authorized inputs
 
@@ -45,7 +45,7 @@ Run masked.py after the corresponding complete-volume cache exists, starting wit
 
 ## Analysis map
 
-- encoder.py restores the token permutation at zero masking. imaging.py applies a 12-parameter affine and resizes images and labels together. parallel_run.py bounds concurrent registrations while serializing GPU use.
+- encoder.py restores the token permutation at zero masking. imaging.py matches storage axes without changing world coordinates, applies a 12-parameter affine with a 30-degree search in each direction, checks anatomical ordering on all three axes and resizes images and labels together. parallel_run.py bounds concurrent registrations while serializing GPU use.
 - features.py and score_many.py compute position-specific angular deviations relative to training controls. An overlapping participant is removed from their reference even for another visit or tracer.
 - experiments.py and crossed.py implement dose sweeps, translation and noise controls, a crossed localization assay, and masked decoder probes. For a two-by-two response matrix with edit site indexing rows and readout site indexing columns, the localization statistic is half the log base two of the diagonal product divided by the off-diagonal product. The rows and columns use the same anatomical ordering.
 - analysis.py evaluates a fixed middle temporal endpoint, negative anatomical control, exploratory families, repeated visits and tracer strata. benchmark.py computes four T1 co-occurrence features directly from resampled scans, fits the matched training models and bootstraps paired evaluation errors. Its prediction.csv provides the complete comparator panel, even when the original PET tables have no texture columns. summarize.py reports aggregate flow and diagnostic summaries.
