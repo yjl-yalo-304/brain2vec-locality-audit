@@ -1,0 +1,14 @@
+torch>=2.2
+torchvision
+timm>=1.0,<2
+torchio>=0.20,<2
+safetensors
+huggingface_hub
+numpy>=1.26
+nibabel>=5
+scipy>=1.11
+pandas>=2.1
+openpyxl>=3.1
+statsmodels>=0.14
+matplotlib>=3.8
+pillow

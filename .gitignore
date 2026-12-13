@@ -1,0 +1,8 @@
+*
+!/.gitignore
+!/*.py
+!/*.md
+!/*.sh
+!/requirements.txt
+!/config.example.json
+!/.gitattributes
