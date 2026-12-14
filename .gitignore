@@ -1,0 +1,10 @@
+*
+!.gitignore
+!README.md
+!requirements.txt
+!config.example.json
+!workflow.sh
+!*.py
+__pycache__/
+*.local.py
+review.py

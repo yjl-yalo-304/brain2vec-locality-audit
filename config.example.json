@@ -1,0 +1,22 @@
+{
+  "repo": "../Brain2Vec",
+  "cache_root": "../private/aligned",
+  "tau_manifest": "tau.xlsx",
+  "data": "../private/manifests",
+  "output": "../private/results",
+  "pet_dir": "../private/pairs",
+  "tau_roi": "../private/tau.csv",
+  "abeta_roi": "../private/amyloid.csv",
+  "tau_seg": "../private/seg_tau",
+  "abeta_seg": "../private/seg_amyloid",
+  "native_root": "",
+  "site_table": "",
+  "exclude": "",
+  "flirt": "flirt",
+  "device": "auto",
+  "threads": 4,
+  "seed": 20261213,
+  "weight_sha256": "be5bfd1fc9e14e05f2238263cec68b948ab64d7fca334fd4916e500e9a9b782d",
+  "template_sha256": "6b1749a8b4831cc63dd19eb13cde149dbed6aa8a4ba262925c88592a37e2fd95",
+  "abeta_manifest": "amyloid.xlsx"
+}
