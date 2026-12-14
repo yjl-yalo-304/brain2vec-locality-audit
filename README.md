@@ -1,4 +1,24 @@
-# Local T1 representations and regional PET
+# Reading MRI information across layers and descriptors
+
+This extension reuses the locked T1-only adaptation and adds two analyses. Fixed training-occupancy masks pool 768-channel vectors at each depth. Linear probes test how well these vectors recover five MRI properties compared to nuisance variables alone and to the same-layer whole-grid vector. In parallel, paired HC3 contrasts compare signed PET slopes for D, H and J within each depth, and depths within each descriptor. All analyses are exploratory.
+
+## Running the extension
+
+If you already completed the [earlier workflow](https://github.com/yjl-yalo-304/brain2vec-locality-audit/tree/59e8e6e6f0bf098c16a0f023b62158809f3977c2), reuse that checkout's private configuration and unchanged caches. Otherwise follow the instructions below for the original computation before running the additional commands. The original workflow.sh stops after the previous study. From the current source directory with the same environment, use the following steps in an authorized compute allocation.
+
+~~~sh
+python -m unittest -v test_methods test_grid test_layers
+python -u layer_inputs.py
+python -u layerstudy.py
+~~~
+
+Keep the entire output tree private. The extension writes beneath the layers subdirectory of the configured output. Use a fresh extension directory for each experiment. The input script skips existing intermediate files to permit recovery from interruption. Pooling is independent of individual test segmentations. Amyloid analyses exclude everyone appearing at any tau visit. The four group tables are probe.csv, pair.csv, phenotype.csv and adjusted.csv. Other arrays and prediction tables are private. Do not publish them.
+
+- Probe estimates are out-of-sample R-squared. Gains compare the first fit to its baseline, with a 3,000-resample paired interval. A two-sided paired loss test and Benjamini-Hochberg adjustment cover 90 comparisons per family. Only validation error selects regularization. Decodability does not imply an exclusive function or clinical utility.
+- Pair uses the common eligible sample across D, H and J at all depths. Contrasts are differences of slopes in standardized predictor units, with paired influence contributions and separate corrections for layer and descriptor comparisons.
+- Phenotype gives partial Pearson correlations conditioning on age, sex and brain-mask volume. Adjusted adds local tissue and co-occurrence measurements to the regional PET models. These differ in purpose and sample definition from the earlier training Spearman table.
+
+## Original adaptation and regional PET analysis
 
 This branch contains an MRI-only adaptation workflow for [Brain2Vec](https://github.com/CBICA/Brain2Vec). It measures how far local tokens depart from a reference, how uneven the departures are and how they differ between adjacent positions. Regional PET is joined after extraction. All statistical tests are exploratory. The test partition had been used in a previous study. The public repository contains code only. No patient data, manifests, checkpoints or participant outputs are included.
 
