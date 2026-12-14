@@ -1,3 +1,20 @@
+# Local interventions on block-3 tokens
+
+This extension follows the [layer and descriptor study](https://github.com/yjl-yalo-304/brain2vec-locality-audit/tree/cf060c475bb14ad1c168b6d119c5e1b81a178661). The MRI-only intervention probes two post hoc targets, hippocampus and precuneus, in the same FTP validation group. All earlier workflows remain available below. The original workflow script does not automatically launch these additional experiments.
+
+After completing the original adaptation, extraction and scoring steps with an authorized study, use the same private configuration and frozen cache. Run the following from this checkout. The first script requires a CUDA allocation. The last two only summarize existing reconstructions.
+
+~~~sh
+python -m unittest -v test_d3 test_layers test_methods test_grid
+python -u d3edit.py
+python -u d3report.py
+python -u d3seams.py
+~~~
+
+The D3 protocol expects 259 NC reference and 65 validation subjects. Start with a fresh d3edit output directory. The script resumes existing cases only under the same configuration, so keep inputs and code immutable. Alternating masked sets leave visible ROI tokens available for direct norm-preserving rotations. The two reconstructions are combined only at hidden positions. Re-encoding measures how much of the angular direction survived decoding. The random control rotates by the same angle orthogonal to both the token and the reference. The third script compares within-patch and cross-boundary contributions to co-occurrence contrast.
+
+All files under the output tree are private by default. The two regional folders store sparse predicted patch arrays and indices per scan. To recover the entire image locally under authorized access, call d3report.paste with the original aligned array, the saved idx and one row of pred. The doses are ordered as in d3edit.DOSE. The last two entries are random-axis controls. Group summaries in d3edit/group are for internal review. No outputs, images, trained weights or participant information are included in the public release. The decoder experiment is descriptive, does not estimate clinical effects, and uses fixed segmentations.
+
 # Reading MRI information across layers and descriptors
 
 This extension reuses the locked T1-only adaptation and adds two analyses. Fixed training-occupancy masks pool 768-channel vectors at each depth. Linear probes test how well these vectors recover five MRI properties compared to nuisance variables alone and to the same-layer whole-grid vector. In parallel, paired HC3 contrasts compare signed PET slopes for D, H and J within each depth, and depths within each descriptor. All analyses are exploratory.
