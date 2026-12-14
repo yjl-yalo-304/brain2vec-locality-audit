@@ -35,3 +35,5 @@ for group in all abeta; do
     python -u masked.py "$group"
 done
 python -u run.py global --cohort abeta
+python -u upstream_axes.py
+python -u followup.py
